@@ -1,0 +1,118 @@
+{
+  "name": "@handijitcom/app-native",
+  "version": "0.1.0",
+  "description": "The foundation every Han Dijit React Native app repeats: a bearer-token session with Keychain storage and a single-flight refresh, typed MMKV storage, a query client wired to NetInfo and AppState, permission requests, a redacting logger, a root error boundary, a forced-update gate and an offline banner.",
+  "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/handijit/app-native.git"
+  },
+  "homepage": "https://github.com/handijit/app-native#readme",
+  "bugs": {
+    "url": "https://github.com/handijit/app-native/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./build/index.cjs",
+  "module": "./build/index.mjs",
+  "types": "./build/index.d.ts",
+  "react-native": "./build/index.mjs",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./build/index.d.mts",
+        "default": "./build/index.mjs"
+      },
+      "require": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.cjs"
+      },
+      "default": "./build/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "build",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "prettier": "@handijitcom/config/prettier",
+  "scripts": {
+    "build": "sh ./scripts/prod-build.sh",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "jest --coverage",
+    "size": "node ./scripts/report-size.mjs",
+    "verify:build": "node ./scripts/verify-build.mjs",
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run verify:build && npm run size && npm run lint:package",
+    "prepublishOnly": "npm run verify"
+  },
+  "keywords": [
+    "react-native",
+    "session",
+    "refresh-token",
+    "keychain",
+    "mmkv",
+    "netinfo",
+    "permissions",
+    "tanstack-query",
+    "logger",
+    "error-boundary",
+    "forced-update",
+    "handijit"
+  ],
+  "peerDependencies": {
+    "@handijitcom/api-client": "^1.1.0",
+    "@handijitcom/ui-native": "^0.1.0",
+    "@react-native-community/netinfo": "^12.0.0",
+    "@tanstack/react-query": "^5.108.0",
+    "react": ">=19.2 <20",
+    "react-native": ">=0.89.0 <0.90.0",
+    "react-native-keychain": "^11.0.0",
+    "react-native-mmkv": "^4.3.0",
+    "react-native-permissions": "^5.7.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@handijitcom/api-client": "^1.1.0",
+    "@handijitcom/config": "^1.1.0",
+    "@handijitcom/ui-native": "^0.1.0",
+    "@react-native-community/netinfo": "^12.0.1",
+    "@react-native/babel-preset": "^0.89.0",
+    "@react-native/jest-preset": "^0.89.0",
+    "@rollup/plugin-typescript": "^12.4.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.17.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-native": "^0.89.0",
+    "react-native-keychain": "^11.0.0",
+    "react-native-mmkv": "^4.3.2",
+    "react-native-nitro-modules": "^0.37.2",
+    "react-native-permissions": "^5.7.1",
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-svg": "^15.16.2",
+    "rollup": "^4.71.0",
+    "rollup-plugin-dts": "^6.5.1",
+    "test-renderer": "^1.3.3",
+    "tslib": "^2.9.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "zod": "^4.6.7"
+  }
+}
