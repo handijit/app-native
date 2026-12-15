@@ -5,6 +5,13 @@ of the version being released and uses it as the GitHub Release note.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Fixed
+
+- The `@handijitcom/ui-native` peer range accepts every 0.x minor (`>=0.1.0 <1.0.0`); `^0.1.0`
+  rejected 0.2 and later, so apps on a newer ui-native could not install.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
@@ -23,4 +30,5 @@ of the version being released and uses it as the GitHub Release note.
 - Screens: `ErrorBoundary`, `UpdateGate`, `UpdateRequiredScreen`, `useUpdatePolicy`,
   `AppLabelsProvider`, `useAppLabels`, `DEFAULT_APP_LABELS`.
 
+[0.1.1]: https://github.com/handijit/app-native/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/handijit/app-native/releases/tag/v0.1.0
