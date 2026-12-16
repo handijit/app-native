@@ -17,6 +17,8 @@ const EXPECTED_EXPORTS = [
   // clipboard
   "copyToClipboard",
   "useCopyToClipboard",
+  // documents
+  "pickDocument",
   // permissions
   "checkPermission",
   "openAppSettings",

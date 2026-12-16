@@ -2,6 +2,7 @@
 import mockSafeAreaContext from "react-native-safe-area-context/jest/mock";
 
 import { resetClipboard } from "./__tests__/mocks/clipboard.mock";
+import { resetDocumentPicker } from "./__tests__/mocks/document-picker.mock";
 import { resetKeychain } from "./__tests__/mocks/keychain.mock";
 import { resetMmkv } from "./__tests__/mocks/mmkv.mock";
 import { resetNetInfo } from "./__tests__/mocks/netinfo.mock";
@@ -13,6 +14,9 @@ jest.mock("react-native-safe-area-context", () => mockSafeAreaContext);
 // native libraries; native-boundary.test.ts checks the wrappers against mocked libraries.
 jest.mock("./lib/native/clipboard", () =>
   jest.requireActual("./__tests__/mocks/clipboard.mock")
+);
+jest.mock("./lib/native/document-picker", () =>
+  jest.requireActual("./__tests__/mocks/document-picker.mock")
 );
 jest.mock("./lib/native/keychain", () =>
   jest.requireActual("./__tests__/mocks/keychain.mock")
@@ -29,6 +33,7 @@ jest.mock("./lib/native/permissions", () =>
 
 beforeEach(() => {
   resetClipboard();
+  resetDocumentPicker();
   resetKeychain();
   resetMmkv();
   resetNetInfo();

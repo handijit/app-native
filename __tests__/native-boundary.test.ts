@@ -1,4 +1,5 @@
 import type * as ClipboardAdapter from "../lib/native/clipboard";
+import type * as DocumentPickerAdapter from "../lib/native/document-picker";
 import type * as KeychainAdapter from "../lib/native/keychain";
 import type * as MmkvAdapter from "../lib/native/mmkv";
 import type * as NetinfoAdapter from "../lib/native/netinfo";
@@ -7,6 +8,7 @@ import type * as PermissionsAdapter from "../lib/native/permissions";
 // The adapters of lib/native/ against mocked native libraries: the one place the libraries'
 // own APIs are checked (the rest of the suite mocks the adapters).
 jest.unmock("../lib/native/clipboard");
+jest.unmock("../lib/native/document-picker");
 jest.unmock("../lib/native/keychain");
 jest.unmock("../lib/native/mmkv");
 jest.unmock("../lib/native/netinfo");
@@ -32,6 +34,15 @@ const mockCreateMMKV = jest.fn(() => ({
   getAllKeys: () => [...mockStore.keys()],
 }));
 jest.mock("react-native-mmkv", () => ({ createMMKV: mockCreateMMKV }));
+
+const mockPick = jest.fn();
+jest.mock("@react-native-documents/picker", () => ({
+  pick: mockPick,
+  types: { pdf: "application/pdf", images: "image/*" },
+  errorCodes: { OPERATION_CANCELED: "OPERATION_CANCELED" },
+  isErrorWithCode: (error: unknown) =>
+    typeof error === "object" && error !== null && "code" in error,
+}));
 
 const mockSetString = jest.fn();
 jest.mock("@react-native-clipboard/clipboard", () => ({
@@ -66,6 +77,8 @@ const mmkv = require("../lib/native/mmkv") as typeof MmkvAdapter;
 const netinfo = require("../lib/native/netinfo") as typeof NetinfoAdapter;
 const clipboardAdapter =
   require("../lib/native/clipboard") as typeof ClipboardAdapter;
+const adapter =
+  require("../lib/native/document-picker") as typeof DocumentPickerAdapter;
 const permissions =
   require("../lib/native/permissions") as typeof PermissionsAdapter;
 /* eslint-enable @typescript-eslint/no-require-imports */
@@ -165,5 +178,53 @@ describe("permissions adapter", () => {
     );
     await permissions.openApplicationSettings();
     expect(mockPermissions.openSettings).toHaveBeenCalledWith("application");
+  });
+});
+
+describe("document picker adapter", () => {
+  it("picks in import mode and keeps the fields an upload needs", async () => {
+    mockPick.mockResolvedValueOnce([
+      {
+        uri: "file:///tmp/izin.pdf",
+        name: "izin.pdf",
+        type: "application/pdf",
+        size: 10,
+        error: null,
+        nativeType: "com.adobe.pdf",
+      },
+    ]);
+    expect(
+      await adapter.pickFiles([adapter.DOCUMENT_TYPES.pdf], false)
+    ).toEqual({
+      status: "picked",
+      files: [
+        {
+          uri: "file:///tmp/izin.pdf",
+          name: "izin.pdf",
+          type: "application/pdf",
+          size: 10,
+          error: null,
+        },
+      ],
+    });
+    expect(mockPick).toHaveBeenCalledWith({
+      type: ["application/pdf"],
+      allowMultiSelection: false,
+      mode: "import",
+    });
+  });
+
+  it("tells a cancel from a failure", async () => {
+    mockPick.mockRejectedValueOnce({ code: "OPERATION_CANCELED" });
+    expect(await adapter.pickFiles(["image/*"], true)).toEqual({
+      status: "cancelled",
+    });
+    mockPick.mockRejectedValueOnce({ code: "UNABLE_TO_OPEN_FILE_TYPE" });
+    expect(await adapter.pickFiles(["image/*"], true)).toEqual({
+      status: "failed",
+      reason: "UNABLE_TO_OPEN_FILE_TYPE",
+    });
+    mockPick.mockRejectedValueOnce(new Error("x"));
+    expect((await adapter.pickFiles(["image/*"], true)).status).toBe("failed");
   });
 });

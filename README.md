@@ -23,6 +23,7 @@ npm install @handijitcom/app-native \
   react-native-mmkv react-native-nitro-modules \
   @react-native-community/netinfo \
   @react-native-clipboard/clipboard \
+  @react-native-documents/picker \
   react-native-permissions
 cd ios && bundle exec pod install
 ```
@@ -39,6 +40,7 @@ cd ios && bundle exec pod install
 | `@react-native-community/netinfo`   | `^12.0.0`          | online state                      |
 | `react-native-permissions`          | `^5.7.0`           | permission requests               |
 | `@react-native-clipboard/clipboard` | `^1.17.0`          | copying codes                     |
+| `@react-native-documents/picker`    | `^12.1.0`          | picking PDF and image documents   |
 
 `react-native-permissions` needs its iOS handlers set up in the `Podfile`
 (`setup_permissions([...])`) and the matching `NS*UsageDescription` texts; Android needs the
@@ -212,6 +214,19 @@ An unknown connection (`isConnected: null`) counts as online.
 
 The system does not announce a copy everywhere: the app shows its own "Kopyalandı" (a toast, or
 the button's label while `copiedText` matches).
+
+## Documents
+
+| Export                                             | Notes                                                                                                       |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pickDocument({ kinds, allowMultiple, maxBytes })` | the system picker for `"pdf"` and/or `"image"`; `picked` (`documents`, `rejected`), `cancelled` or `failed` |
+
+The picker is the system's (Files on iOS, the Storage Access Framework on Android): no permission
+is asked and nothing is declared in `Info.plist` or the manifest. A picked file comes back with
+`uri`, `name`, `mimeType` and `size`; its `uri` goes into `FormData` or `fetch` for an upload. A
+file of another type, larger than `maxBytes` or unreadable is in `rejected` with its reason
+(`wrongType`, `tooLarge`, `unreadable`), so the app can say why. Tests mock
+`lib/native/document-picker` like the other native wrappers.
 
 ## Permissions
 

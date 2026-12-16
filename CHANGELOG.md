@@ -5,6 +5,14 @@ of the version being released and uses it as the GitHub Release note.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- Documents: `pickDocument({ kinds, allowMultiple, maxBytes })` opens the system document picker
+  for PDF files and/or images and returns each chosen file checked (type and size), or in
+  `rejected` with the reason. New peer: `@react-native-documents/picker` `^12.1.0`.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

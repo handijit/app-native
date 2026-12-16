@@ -40,6 +40,15 @@ import type {
   UseCopyToClipboardOptions,
   UseCopyToClipboardResult,
 } from "./clipboard/use-copy-to-clipboard";
+// --- documents ---
+import pickDocument from "./documents/pick-document";
+import type {
+  DocumentKind,
+  PickDocumentOptions,
+  PickDocumentResult,
+  PickedDocument,
+  RejectedDocument,
+} from "./documents/pick-document";
 // --- permissions ---
 import {
   checkPermission,
@@ -109,6 +118,7 @@ export {
   requestPermission,
   useAppLabels,
   useCopyToClipboard,
+  pickDocument,
   useIsOnline,
   usePermission,
   useSession,
@@ -152,5 +162,10 @@ export type {
   UseCopyToClipboardOptions,
   UseCopyToClipboardResult,
   UseUpdatePolicyOptions,
+  DocumentKind,
+  PickDocumentOptions,
+  PickDocumentResult,
+  PickedDocument,
+  RejectedDocument,
   UsePermissionResult,
 };

@@ -12,6 +12,7 @@ const ALLOWED = [
   /^react-native-permissions$/,
   /^@react-native-community\/netinfo$/,
   /^@react-native-clipboard\/clipboard$/,
+  /^@react-native-documents\/picker$/,
   /^@tanstack\/react-query$/,
   /^@handijitcom\/api-client$/,
   /^@handijitcom\/api-client\/(errors|version)$/,
