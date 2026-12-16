@@ -22,21 +22,23 @@ npm install @handijitcom/app-native \
   react-native-keychain \
   react-native-mmkv react-native-nitro-modules \
   @react-native-community/netinfo \
+  @react-native-clipboard/clipboard \
   react-native-permissions
 cd ios && bundle exec pod install
 ```
 
-| Peer                              | Range              | Used for                          |
-| --------------------------------- | ------------------ | --------------------------------- |
-| `react`                           | `>=19.2 <20`       | hooks, components                 |
-| `react-native`                    | `>=0.89.0 <0.90.0` | AppState, Linking, components     |
-| `@handijitcom/api-client`         | `^1.1.0`           | error model, update policy        |
-| `@handijitcom/ui-native`          | `^0.1.0`           | error, update and offline screens |
-| `@tanstack/react-query`           | `^5.108.0`         | query client, update policy query |
-| `react-native-keychain`           | `^11.0.0`          | refresh token, secure store       |
-| `react-native-mmkv`               | `^4.3.0`           | typed storage, install mark       |
-| `@react-native-community/netinfo` | `^12.0.0`          | online state                      |
-| `react-native-permissions`        | `^5.7.0`           | permission requests               |
+| Peer                                | Range              | Used for                          |
+| ----------------------------------- | ------------------ | --------------------------------- |
+| `react`                             | `>=19.2 <20`       | hooks, components                 |
+| `react-native`                      | `>=0.89.0 <0.90.0` | AppState, Linking, components     |
+| `@handijitcom/api-client`           | `^1.1.0`           | error model, update policy        |
+| `@handijitcom/ui-native`            | `^0.1.0`           | error, update and offline screens |
+| `@tanstack/react-query`             | `^5.108.0`         | query client, update policy query |
+| `react-native-keychain`             | `^11.0.0`          | refresh token, secure store       |
+| `react-native-mmkv`                 | `^4.3.0`           | typed storage, install mark       |
+| `@react-native-community/netinfo`   | `^12.0.0`          | online state                      |
+| `react-native-permissions`          | `^5.7.0`           | permission requests               |
+| `@react-native-clipboard/clipboard` | `^1.17.0`          | copying codes                     |
 
 `react-native-permissions` needs its iOS handlers set up in the `Podfile`
 (`setup_permissions([...])`) and the matching `NS*UsageDescription` texts; Android needs the
@@ -200,6 +202,16 @@ An unknown connection (`isConnected: null`) counts as online.
 | --------------- | ---------------------------------------------------------------------- |
 | `useIsOnline()` | `true` until NetInfo answers, then `isConnected !== false`             |
 | `NetworkBanner` | ui-native's `OfflineBanner` (same props) while offline, nothing online |
+
+## Clipboard
+
+| Export                                 | Notes                                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `copyToClipboard(text)`                | plain text to the system clipboard; `false` (nothing copied) for empty text            |
+| `useCopyToClipboard({ resetAfterMs })` | `{ copy, copiedText }`; `copiedText` is the last copied text for `resetAfterMs` (2000) |
+
+The system does not announce a copy everywhere: the app shows its own "Kopyalandı" (a toast, or
+the button's label while `copiedText` matches).
 
 ## Permissions
 

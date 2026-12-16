@@ -1,3 +1,4 @@
+import type * as ClipboardAdapter from "../lib/native/clipboard";
 import type * as KeychainAdapter from "../lib/native/keychain";
 import type * as MmkvAdapter from "../lib/native/mmkv";
 import type * as NetinfoAdapter from "../lib/native/netinfo";
@@ -5,6 +6,7 @@ import type * as PermissionsAdapter from "../lib/native/permissions";
 
 // The adapters of lib/native/ against mocked native libraries: the one place the libraries'
 // own APIs are checked (the rest of the suite mocks the adapters).
+jest.unmock("../lib/native/clipboard");
 jest.unmock("../lib/native/keychain");
 jest.unmock("../lib/native/mmkv");
 jest.unmock("../lib/native/netinfo");
@@ -31,6 +33,12 @@ const mockCreateMMKV = jest.fn(() => ({
 }));
 jest.mock("react-native-mmkv", () => ({ createMMKV: mockCreateMMKV }));
 
+const mockSetString = jest.fn();
+jest.mock("@react-native-clipboard/clipboard", () => ({
+  __esModule: true,
+  default: { setString: mockSetString },
+}));
+
 const mockAddEventListener = jest.fn();
 jest.mock("@react-native-community/netinfo", () => ({
   __esModule: true,
@@ -56,6 +64,8 @@ jest.mock("react-native-permissions", () => mockPermissions);
 const keychain = require("../lib/native/keychain") as typeof KeychainAdapter;
 const mmkv = require("../lib/native/mmkv") as typeof MmkvAdapter;
 const netinfo = require("../lib/native/netinfo") as typeof NetinfoAdapter;
+const clipboardAdapter =
+  require("../lib/native/clipboard") as typeof ClipboardAdapter;
 const permissions =
   require("../lib/native/permissions") as typeof PermissionsAdapter;
 /* eslint-enable @typescript-eslint/no-require-imports */
@@ -104,6 +114,13 @@ describe("mmkv adapter", () => {
     expect(a.getAllKeys()).toEqual(["k"]);
     a.remove("k");
     expect(a.contains("k")).toBe(false);
+  });
+});
+
+describe("clipboard adapter", () => {
+  it("puts plain text on the clipboard", () => {
+    clipboardAdapter.setClipboardText("HD20260028");
+    expect(mockSetString).toHaveBeenCalledWith("HD20260028");
   });
 });
 

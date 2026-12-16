@@ -11,6 +11,7 @@ const ALLOWED = [
   /^react-native-mmkv$/,
   /^react-native-permissions$/,
   /^@react-native-community\/netinfo$/,
+  /^@react-native-clipboard\/clipboard$/,
   /^@tanstack\/react-query$/,
   /^@handijitcom\/api-client$/,
   /^@handijitcom\/api-client\/(errors|version)$/,

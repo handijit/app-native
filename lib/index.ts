@@ -33,6 +33,13 @@ import isTransientError from "./query/is-transient-error";
 import { NetworkBanner } from "./network/NetworkBanner";
 import type { NetworkBannerProps } from "./network/NetworkBanner";
 import useIsOnline from "./network/use-is-online";
+// --- clipboard ---
+import copyToClipboard from "./clipboard/copy-to-clipboard";
+import useCopyToClipboard from "./clipboard/use-copy-to-clipboard";
+import type {
+  UseCopyToClipboardOptions,
+  UseCopyToClipboardResult,
+} from "./clipboard/use-copy-to-clipboard";
 // --- permissions ---
 import {
   checkPermission,
@@ -88,6 +95,7 @@ export {
   UpdateRequiredScreen,
   checkPermission,
   consoleSink,
+  copyToClipboard,
   createLogger,
   createQueryClient,
   createSecureStore,
@@ -100,6 +108,7 @@ export {
   redactValue,
   requestPermission,
   useAppLabels,
+  useCopyToClipboard,
   useIsOnline,
   usePermission,
   useSession,
@@ -140,6 +149,8 @@ export type {
   UpdateGateProps,
   UpdatePolicyStatus,
   UpdateRequiredScreenProps,
+  UseCopyToClipboardOptions,
+  UseCopyToClipboardResult,
   UseUpdatePolicyOptions,
   UsePermissionResult,
 };

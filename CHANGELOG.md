@@ -5,6 +5,14 @@ of the version being released and uses it as the GitHub Release note.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- Clipboard: `copyToClipboard(text)` (plain text; empty text is not copied) and
+  `useCopyToClipboard({ resetAfterMs })` (`copy`, and `copiedText` for a short "Kopyalandı"
+  state). New peer: `@react-native-clipboard/clipboard` `^1.17.0`.
+
 ## [0.1.1] - 2026-12-15
 
 ### Fixed
@@ -30,5 +38,6 @@ of the version being released and uses it as the GitHub Release note.
 - Screens: `ErrorBoundary`, `UpdateGate`, `UpdateRequiredScreen`, `useUpdatePolicy`,
   `AppLabelsProvider`, `useAppLabels`, `DEFAULT_APP_LABELS`.
 
+[0.2.0]: https://github.com/handijit/app-native/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/handijit/app-native/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/handijit/app-native/releases/tag/v0.1.0

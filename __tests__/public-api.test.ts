@@ -14,6 +14,9 @@ const EXPECTED_EXPORTS = [
   // network
   "NetworkBanner",
   "useIsOnline",
+  // clipboard
+  "copyToClipboard",
+  "useCopyToClipboard",
   // permissions
   "checkPermission",
   "openAppSettings",
