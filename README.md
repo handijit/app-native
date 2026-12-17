@@ -3,7 +3,8 @@
 The foundation every Han Dijit React Native app repeats: a bearer-token session with the refresh
 token in the Keychain/Keystore, typed MMKV storage, a TanStack Query client wired to NetInfo and
 AppState, permission requests, a redacting logger with global error hooks, a root error boundary,
-a forced-update gate and an offline banner.
+a forced-update gate, an offline banner, the system document picker and opening a private PDF in
+the system viewer.
 
 - Bare React Native 0.89, New Architecture, Hermes. No Expo.
 - Zero runtime dependencies. Every native library is a peer the app installs, and the package
@@ -24,6 +25,7 @@ npm install @handijitcom/app-native \
   @react-native-community/netinfo \
   @react-native-clipboard/clipboard \
   @react-native-documents/picker \
+  react-native-blob-util \
   react-native-permissions
 cd ios && bundle exec pod install
 ```
@@ -41,6 +43,7 @@ cd ios && bundle exec pod install
 | `react-native-permissions`          | `^5.7.0`           | permission requests               |
 | `@react-native-clipboard/clipboard` | `^1.17.0`          | copying codes                     |
 | `@react-native-documents/picker`    | `^12.1.0`          | picking PDF and image documents   |
+| `react-native-blob-util`            | `^1.2.0`           | opening downloaded documents      |
 
 `react-native-permissions` needs its iOS handlers set up in the `Podfile`
 (`setup_permissions([...])`) and the matching `NS*UsageDescription` texts; Android needs the
@@ -227,6 +230,78 @@ is asked and nothing is declared in `Info.plist` or the manifest. A picked file 
 file of another type, larger than `maxBytes` or unreadable is in `rejected` with its reason
 (`wrongType`, `tooLarge`, `unreadable`), so the app can say why. Tests mock
 `lib/native/document-picker` like the other native wrappers.
+
+### Opening a remote document
+
+```ts
+import { OpenDocumentError, openRemoteDocument } from "@handijitcom/app-native";
+
+try {
+  await openRemoteDocument({
+    url: `${apiBase}/api/applications/${id}/documents/${documentId}/file`,
+    headers: { Authorization: `Bearer ${session.getAccessToken() ?? ""}` },
+    fileName: document.name,
+  });
+} catch (error) {
+  if (error instanceof OpenDocumentError)
+    showToast(messageFor(error.code, error.status));
+  else throw error;
+}
+```
+
+| Option      | Type                     | Default           | Notes                                                            |
+| ----------- | ------------------------ | ----------------- | ---------------------------------------------------------------- |
+| `url`       | `string`                 | required          | http(s) only; anything else is a `TypeError`                     |
+| `headers`   | `Record<string, string>` | `{}`              | sent to `url` only (redirects are not followed); never logged    |
+| `fileName`  | `string`                 | required          | the name the viewer shows; made safe, the type's extension added |
+| `mimeType`  | `string`                 | `application/pdf` | picks the viewer on Android                                      |
+| `timeoutMs` | `number`                 | `60000`           | out of range (`NaN`, `<= 0`) → the default                       |
+| `keepForMs` | `number`                 | one day           | older copies are removed on a later call                         |
+
+The file is downloaded into its own folder under `<cache>/app-native-documents/` and opened in the
+system viewer: QuickLook's full-screen preview on iOS (share and print included), the default app
+for the type on Android (an `ACTION_VIEW` intent through react-native-blob-util's `FileProvider`).
+Copies stay while the viewer may read them and are removed by a later call once older than
+`keepForMs`; the system may also clear the cache.
+
+An access token can expire between the screen's load and the tap: on `http` 401, refresh the
+session (`await session.refresh()`) and call once more with the new token.
+
+It rejects with `OpenDocumentError` and a `code`:
+
+| `code`     | When                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `http`     | the server answered outside 2xx (also a redirect); `status` holds it         |
+| `offline`  | no connection (`ENOTFOUND`, `ECONNREFUSED`, `ECONNRESET`, `ENETUNREACH`)     |
+| `timeout`  | the download took longer than `timeoutMs`                                    |
+| `noViewer` | Android has no app for the type                                              |
+| `failed`   | anything else (storage, TLS, the viewer); the message holds no URL or header |
+
+**Android setup.** react-native-blob-util's manifest brings storage permissions, a wake lock, a
+DownloadManager receiver and a `FileProvider` that shares the whole external, files and cache
+directories. `openRemoteDocument` needs only the provider, and only for its cache folder. In the
+app's `AndroidManifest.xml` (with `xmlns:tools="http://schemas.android.com/tools"`):
+
+```xml
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+<uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+<uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" tools:node="remove" />
+<application>
+  <receiver android:name="com.ReactNativeBlobUtil.ReactNativeBlobUtilBackgroundReceiver" tools:node="remove" />
+</application>
+```
+
+and `android/app/src/main/res/xml/provider_paths.xml`, which replaces the library's file of the
+same name:
+
+```xml
+<paths>
+  <cache-path name="documents" path="app-native-documents/" />
+</paths>
+```
+
+Keep `ACCESS_NETWORK_STATE` (NetInfo needs it). iOS needs nothing in `Info.plist`.
 
 ## Permissions
 

@@ -1,7 +1,7 @@
 {
   "name": "@handijitcom/app-native",
-  "version": "0.3.0",
-  "description": "The foundation every Han Dijit React Native app repeats: a bearer-token session with Keychain storage and a single-flight refresh, typed MMKV storage, a query client wired to NetInfo and AppState, permission requests, clipboard copy, a document picker, a redacting logger, a root error boundary, a forced-update gate and an offline banner.",
+  "version": "0.4.0",
+  "description": "The foundation every Han Dijit React Native app repeats: a bearer-token session with Keychain storage and a single-flight refresh, typed MMKV storage, a query client wired to NetInfo and AppState, permission requests, clipboard copy, a document picker, opening a remote document in the system viewer, a redacting logger, a root error boundary, a forced-update gate and an offline banner.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
   "repository": {
@@ -66,6 +66,7 @@
     "permissions",
     "clipboard",
     "document-picker",
+    "document-viewer",
     "tanstack-query",
     "logger",
     "error-boundary",
@@ -81,6 +82,7 @@
     "@tanstack/react-query": "^5.108.0",
     "react": ">=19.2 <20",
     "react-native": ">=0.89.0 <0.90.0",
+    "react-native-blob-util": "^1.2.0",
     "react-native-keychain": "^11.0.0",
     "react-native-mmkv": "^4.3.0",
     "react-native-permissions": "^5.7.0"
@@ -108,6 +110,7 @@
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-native": "^0.89.0",
+    "react-native-blob-util": "^1.2.0",
     "react-native-keychain": "^11.0.0",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",

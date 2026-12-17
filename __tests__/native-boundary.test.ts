@@ -1,4 +1,5 @@
 import type * as ClipboardAdapter from "../lib/native/clipboard";
+import type * as BlobUtilAdapter from "../lib/native/blob-util";
 import type * as DocumentPickerAdapter from "../lib/native/document-picker";
 import type * as KeychainAdapter from "../lib/native/keychain";
 import type * as MmkvAdapter from "../lib/native/mmkv";
@@ -7,6 +8,7 @@ import type * as PermissionsAdapter from "../lib/native/permissions";
 
 // The adapters of lib/native/ against mocked native libraries: the one place the libraries'
 // own APIs are checked (the rest of the suite mocks the adapters).
+jest.unmock("../lib/native/blob-util");
 jest.unmock("../lib/native/clipboard");
 jest.unmock("../lib/native/document-picker");
 jest.unmock("../lib/native/keychain");
@@ -42,6 +44,22 @@ jest.mock("@react-native-documents/picker", () => ({
   errorCodes: { OPERATION_CANCELED: "OPERATION_CANCELED" },
   isErrorWithCode: (error: unknown) =>
     typeof error === "object" && error !== null && "code" in error,
+}));
+
+const mockBlobFetch = jest.fn();
+const mockBlobConfig = jest.fn(() => ({ fetch: mockBlobFetch }));
+const mockBlobFs = {
+  dirs: { CacheDir: "/data/cache" },
+  exists: jest.fn(),
+  mkdir: jest.fn(),
+  ls: jest.fn(),
+  unlink: jest.fn(),
+};
+const mockOpenFile = jest.fn();
+jest.mock("react-native-blob-util", () => ({
+  config: mockBlobConfig,
+  fs: mockBlobFs,
+  open: { file: mockOpenFile },
 }));
 
 const mockSetString = jest.fn();
@@ -81,6 +99,7 @@ const adapter =
   require("../lib/native/document-picker") as typeof DocumentPickerAdapter;
 const permissions =
   require("../lib/native/permissions") as typeof PermissionsAdapter;
+const blob = require("../lib/native/blob-util") as typeof BlobUtilAdapter;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 describe("keychain adapter", () => {
@@ -226,5 +245,102 @@ describe("document picker adapter", () => {
     });
     mockPick.mockRejectedValueOnce(new Error("x"));
     expect((await adapter.pickFiles(["image/*"], true)).status).toBe("failed");
+  });
+});
+
+describe("blob-util adapter", () => {
+  it("names the cache directory and makes a missing directory only", async () => {
+    expect(blob.cacheDirectory()).toBe("/data/cache");
+    mockBlobFs.exists.mockResolvedValueOnce(false);
+    await blob.makeDirectory("/data/cache/d");
+    mockBlobFs.exists.mockResolvedValueOnce(true);
+    await blob.makeDirectory("/data/cache/d");
+    expect(mockBlobFs.mkdir).toHaveBeenCalledTimes(1);
+    expect(mockBlobFs.mkdir).toHaveBeenCalledWith("/data/cache/d");
+  });
+
+  it("lists entries with their age, none when the directory cannot be read", async () => {
+    mockBlobFs.ls.mockResolvedValueOnce([
+      {
+        path: "/d/a",
+        lastModified: 5,
+        filename: "a",
+        size: 1,
+        type: "directory",
+      },
+    ]);
+    expect(await blob.listEntries("/d")).toEqual([
+      { path: "/d/a", lastModified: 5 },
+    ]);
+    expect(mockBlobFs.ls).toHaveBeenCalledWith("/d", { stats: true });
+    mockBlobFs.ls.mockRejectedValueOnce({ code: "ENOENT" });
+    expect(await blob.listEntries("/d")).toEqual([]);
+  });
+
+  it("removes a path and swallows a failure", async () => {
+    mockBlobFs.unlink.mockResolvedValueOnce(undefined);
+    await blob.removePath("/d/a");
+    mockBlobFs.unlink.mockRejectedValueOnce({ code: "EACCES" });
+    await expect(blob.removePath("/d/b")).resolves.toBeUndefined();
+    expect(mockBlobFs.unlink).toHaveBeenCalledWith("/d/b");
+  });
+
+  it("downloads to the path without following redirects", async () => {
+    mockBlobFetch.mockResolvedValueOnce({ info: () => ({ status: 200 }) });
+    const headers = { Authorization: "Bearer t" };
+    expect(
+      await blob.downloadFile("https://x/f", headers, "/d/a.pdf", 5000)
+    ).toEqual({
+      status: "done",
+      httpStatus: 200,
+    });
+    expect(mockBlobConfig).toHaveBeenCalledWith({
+      path: "/d/a.pdf",
+      overwrite: true,
+      timeout: 5000,
+      followRedirect: false,
+    });
+    expect(mockBlobFetch).toHaveBeenCalledWith("GET", "https://x/f", headers);
+  });
+
+  it("returns the library's code of a failed download or open, never its message", async () => {
+    mockBlobFetch.mockRejectedValueOnce({
+      code: "ETIMEDOUT",
+      message: "https://x/f?t=1",
+    });
+    expect(await blob.downloadFile("https://x/f", {}, "/d/a", 1)).toEqual({
+      status: "failed",
+      code: "ETIMEDOUT",
+    });
+    mockBlobFetch.mockRejectedValueOnce(new Error("x"));
+    expect(await blob.downloadFile("https://x/f", {}, "/d/a", 1)).toEqual({
+      status: "failed",
+      code: "EUNSPECIFIED",
+    });
+    mockBlobFetch.mockRejectedValueOnce(null);
+    expect(await blob.downloadFile("https://x/f", {}, "/d/a", 1)).toEqual({
+      status: "failed",
+      code: "EUNSPECIFIED",
+    });
+    mockBlobFetch.mockRejectedValueOnce({ code: 7 });
+    expect(await blob.downloadFile("https://x/f", {}, "/d/a", 1)).toEqual({
+      status: "failed",
+      code: "EUNSPECIFIED",
+    });
+  });
+
+  it("opens a file in the system viewer with its type", async () => {
+    mockOpenFile.mockResolvedValueOnce(undefined);
+    expect(await blob.openFile("/d/a.pdf", "application/pdf")).toEqual({
+      status: "opened",
+    });
+    expect(mockOpenFile).toHaveBeenCalledWith("/d/a.pdf", {
+      mime: "application/pdf",
+    });
+    mockOpenFile.mockRejectedValueOnce({ code: "ENOAPP" });
+    expect(await blob.openFile("/d/a.pdf", "application/pdf")).toEqual({
+      status: "failed",
+      code: "ENOAPP",
+    });
   });
 });

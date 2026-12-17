@@ -41,6 +41,13 @@ import type {
   UseCopyToClipboardResult,
 } from "./clipboard/use-copy-to-clipboard";
 // --- documents ---
+import openRemoteDocument, {
+  OpenDocumentError,
+} from "./documents/open-remote-document";
+import type {
+  OpenDocumentErrorCode,
+  OpenRemoteDocumentOptions,
+} from "./documents/open-remote-document";
 import pickDocument from "./documents/pick-document";
 import type {
   DocumentKind,
@@ -118,6 +125,8 @@ export {
   requestPermission,
   useAppLabels,
   useCopyToClipboard,
+  openRemoteDocument,
+  OpenDocumentError,
   pickDocument,
   useIsOnline,
   usePermission,
@@ -163,6 +172,8 @@ export type {
   UseCopyToClipboardResult,
   UseUpdatePolicyOptions,
   DocumentKind,
+  OpenDocumentErrorCode,
+  OpenRemoteDocumentOptions,
   PickDocumentOptions,
   PickDocumentResult,
   PickedDocument,

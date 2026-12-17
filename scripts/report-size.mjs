@@ -4,7 +4,7 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 // Metro reads the ES module. It ships unminified (the app's bundler minifies), so the budget is
 // a few kB over the measured size, tight enough to catch an accidentally bundled peer. Raise it
 // deliberately, in the same commit as the code that needs it.
-const BUDGETS = { "build/index.mjs": 15_000 };
+const BUDGETS = { "build/index.mjs": 17_000 };
 const OUTPUTS = [
   ...Object.keys(BUDGETS),
   "build/index.cjs",

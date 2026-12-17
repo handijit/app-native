@@ -8,6 +8,9 @@ const NATIVE_LIBRARIES = [
   "react-native-mmkv",
   "react-native-permissions",
   "@react-native-community/netinfo",
+  "@react-native-clipboard/clipboard",
+  "@react-native-documents/picker",
+  "react-native-blob-util",
 ];
 
 export default [

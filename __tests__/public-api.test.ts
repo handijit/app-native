@@ -18,6 +18,8 @@ const EXPECTED_EXPORTS = [
   "copyToClipboard",
   "useCopyToClipboard",
   // documents
+  "OpenDocumentError",
+  "openRemoteDocument",
   "pickDocument",
   // permissions
   "checkPermission",

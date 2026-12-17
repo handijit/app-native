@@ -1,6 +1,7 @@
 // react-native-safe-area-context ships a Jest mock for its native module (ui-native needs it).
 import mockSafeAreaContext from "react-native-safe-area-context/jest/mock";
 
+import { resetBlobUtil } from "./__tests__/mocks/blob-util.mock";
 import { resetClipboard } from "./__tests__/mocks/clipboard.mock";
 import { resetDocumentPicker } from "./__tests__/mocks/document-picker.mock";
 import { resetKeychain } from "./__tests__/mocks/keychain.mock";
@@ -12,6 +13,9 @@ jest.mock("react-native-safe-area-context", () => mockSafeAreaContext);
 
 // The native boundary: one mock per wrapper (REACT_NATIVE_APP §16). Tests never reach the
 // native libraries; native-boundary.test.ts checks the wrappers against mocked libraries.
+jest.mock("./lib/native/blob-util", () =>
+  jest.requireActual("./__tests__/mocks/blob-util.mock")
+);
 jest.mock("./lib/native/clipboard", () =>
   jest.requireActual("./__tests__/mocks/clipboard.mock")
 );
@@ -32,6 +36,7 @@ jest.mock("./lib/native/permissions", () =>
 );
 
 beforeEach(() => {
+  resetBlobUtil();
   resetClipboard();
   resetDocumentPicker();
   resetKeychain();
